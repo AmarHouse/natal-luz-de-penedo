@@ -12,6 +12,7 @@ Você administra e decora o festival **Natal Luz de Penedo**:
 - **Noite automática no Desfile do Papai Noel**: Ao clicar em **Iniciar Desfile Noturno**, a noite estrelada cai sobre Penedo, os vaga-lumes acendem, holofotes cruzam o céu e **toda a cidade iluminada** vira um espetáculo de luzes, fogos de artifício e música natalina. Ao final do desfile, um novo dia amanhece para você expandir ainda mais a vila. (Há também um botão **Prévia Noite** para inspecionar suas luzes durante o planejamento.)
 - **Quanto mais bonita a vila, maior a renda**: Cada construção e decoração soma **Beleza Natalina**, atrai mais visitantes e aumenta o **Multiplicador de Renda (`×1.0` até `×3.8`)**, gerando mais verba (`R$`) para evoluir o festival.
 - **Salvamento automático**: O progresso é salvo automaticamente no navegador (`localStorage`).
+- **PWA instalável**: O jogo pode ser instalado como aplicativo (desktop e celular) e continua funcionando offline graças ao service worker (`public/sw.js`).
 
 ---
 
@@ -88,7 +89,12 @@ Você administra e decora o festival **Natal Luz de Penedo**:
 │       └── ParadeSystem.tsx                # Cortejo de 5 unidades do Papai Noel, fogos e visitantes animados
 ├── public/
 │   ├── _headers                            # Cabeçalhos HTTP de segurança e cache para Cloudflare Pages
-│   └── _redirects                          # Fallback SPA (/* /index.html 200) para Cloudflare Pages
+│   ├── _redirects                          # Fallback SPA (/* /index.html 200) para Cloudflare Pages
+│   ├── manifest.webmanifest                # Manifest PWA (ícones, cores, display standalone)
+│   ├── sw.js                               # Service worker: cache offline e atualização
+│   ├── og-cover.jpg                        # Imagem Open Graph (1200x630) para redes sociais
+│   ├── favicon.ico                         # Favicon do Papai Noel
+│   └── icons/                              # Ícones PWA (192/512), apple-touch-icon e favicons PNG
 ├── wrangler.toml                           # Configuração pronta para deploy com Wrangler / Cloudflare Pages
 └── DEPLOY_CLOUDFLARE.md                    # Guia passo a passo para publicar no Cloudflare
 ```

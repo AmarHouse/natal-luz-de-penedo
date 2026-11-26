@@ -17,3 +17,12 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+// PWA: registra o service worker (cache offline)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* PWA é progressivo: sem service worker o jogo funciona normalmente */
+    });
+  });
+}
