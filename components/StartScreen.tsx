@@ -11,8 +11,7 @@ interface StartScreenProps {
   onContinue: () => void;
 }
 
-const COVER_IMAGE_URL =
-  'https://i.ibb.co/GvxDBGsQ/Capa-Natal-Luz-Festival-de-Natal-em-Penedo.webp';
+const COVER_IMAGE_URL = '/assets/capa-natal-luz-penedo.webp';
 
 const StartScreen: React.FC<StartScreenProps> = ({
   hasSavedGame,
@@ -25,7 +24,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
     <div className="fixed inset-0 z-40 flex flex-col items-center justify-between p-3 sm:p-4 md:p-8 bg-black/55 overflow-y-auto overscroll-contain safe-area-hud">
       <div className="my-auto w-full max-w-4xl rounded-2xl bg-[#0c1f1c]/95 border border-amber-400/25 shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[1.08fr_1fr] items-stretch text-stone-100 animate-hud-enter">
         {/* Capa do Jogo */}
-        <div className="relative aspect-[16/10] sm:aspect-[16/9] md:aspect-auto md:min-h-[480px] bg-gradient-to-br from-[#132f29] via-[#0d1f1c] to-[#1f1624] overflow-hidden">
+        <div className="relative aspect-[16/9] md:aspect-auto md:min-h-[460px] bg-gradient-to-br from-[#132f29] via-[#0d1f1c] to-[#1f1624] overflow-hidden">
           {!imgError ? (
             <img
               src={COVER_IMAGE_URL}
@@ -49,58 +48,58 @@ const StartScreen: React.FC<StartScreenProps> = ({
         </div>
 
         {/* Conteúdo de Abertura */}
-        <div className="p-4 sm:p-6 md:p-8 flex flex-col justify-between">
+        <div className="p-3.5 sm:p-6 md:p-8 flex flex-col justify-between">
           <div>
-            <div className="text-[11px] sm:text-xs font-medium text-amber-300/90 tracking-wide mb-1.5 sm:mb-2">
+            <div className="text-[11px] sm:text-xs font-medium text-amber-300/90 tracking-wide mb-1 sm:mb-2">
               Serra da Mantiqueira · Colônia Finlandesa de Penedo, RJ
             </div>
 
             <h1
-              className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-amber-50 leading-tight mb-2"
+              className="font-display text-xl sm:text-3xl md:text-4xl font-bold text-amber-50 leading-tight mb-1.5 sm:mb-2"
               style={{ textWrap: 'balance' }}
             >
               Natal Luz de Penedo
             </h1>
 
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed mb-4 sm:mb-5">
-              Construa à luz do dia na Mata Atlântica e transforme Penedo em um espetáculo noturno no Desfile do Papai Noel.
+            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed mb-3 sm:mb-5">
+              Monte e decore Penedo à luz do dia e grave um vídeo mágico do Desfile do Papai Noel à noite.
             </p>
 
-            <div className="space-y-2 sm:space-y-2.5 mb-5 sm:mb-6 border-t border-b border-white/10 py-3 sm:py-4 text-xs md:text-sm text-stone-200">
-              <div className="flex items-start gap-2.5 sm:gap-3">
-                <Sun className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
+            <div className="space-y-1.5 sm:space-y-2.5 mb-3.5 sm:mb-6 border-t border-b border-white/10 py-2.5 sm:py-4 text-[11px] sm:text-xs md:text-sm text-stone-200">
+              <div className="flex items-start gap-2 sm:gap-3">
+                <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mt-0.5 shrink-0" />
                 <span>
-                  Planeje de dia: erga casinhas coloridas de Porvoo, chocolaterias e túneis de luz contínuos sobre as ruas de pedra.
+                  Lojinhas coloridas, chocolaterias e túneis de luz já entram totalmente iluminados.
                 </span>
               </div>
-              <div className="flex items-start gap-2.5 sm:gap-3">
-                <Snowflake className="w-4 h-4 text-sky-300 mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 sm:gap-3">
+                <Snowflake className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-300 mt-0.5 shrink-0" />
                 <span>
-                  Escolha onde instalar canhões de neve artificial, fontes luminosas e árvores gigantes para aprimorar tudo até o Nível 3.
+                  Adicione neve artificial, fontes e árvores ao redor da avenida do desfile.
                 </span>
               </div>
-              <div className="flex items-start gap-2.5 sm:gap-3">
-                <Sparkles className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 sm:gap-3">
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 mt-0.5 shrink-0" />
                 <span>
-                  Ao iniciar o Desfile do Papai Noel, a noite cai na serra e um show de luzes, fogos e duendes percorre toda a sua vila.
+                  No Showtime, escolha câmeras (9:16 ou 16:9) e compartilhe o filme do seu festival!
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
             {hasSavedGame ? (
               <>
                 <button
                   onClick={onContinue}
-                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-stone-950 font-semibold text-sm transition-all cursor-pointer whitespace-nowrap"
+                  className="flex-1 min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-stone-950 font-semibold text-sm transition-all cursor-pointer whitespace-nowrap"
                 >
                   <Play className="w-4 h-4" />
                   Continuar Festival
                 </button>
                 <button
                   onClick={onStartNew}
-                  className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 active:scale-[0.98] text-stone-100 border border-white/15 font-medium text-sm transition-all cursor-pointer whitespace-nowrap"
+                  className="min-h-[42px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-xl bg-stone-800 hover:bg-stone-700 active:scale-[0.98] text-stone-100 border border-white/15 font-medium text-sm transition-all cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Novo Festival
@@ -109,7 +108,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
             ) : (
               <button
                 onClick={onStartNew}
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-stone-950 font-semibold text-base transition-all cursor-pointer whitespace-nowrap"
+                className="w-full min-h-[46px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-stone-950 font-semibold text-sm sm:text-base transition-all cursor-pointer whitespace-nowrap"
               >
                 <Play className="w-4 h-4" />
                 Criar Festival de Natal

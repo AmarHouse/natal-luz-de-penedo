@@ -49,6 +49,6 @@ Este projeto é um aplicativo web estático (**React + Vite + Three.js**), 100% 
 
 Após publicar, valide:
 1. A tela inicial **Natal Luz de Penedo** abre com o cenário da Serra da Mantiqueira em **Dia na Serra**.
-2. É possível construir casinhas de Porvoo, **Túnel de Luzes** sobre a rua de pedra e **Neve Artificial**.
+2. É possível construir casinhas de Porvoo, **Túnel de Luzes** sobre a Rua das Velas e **Neve Artificial**.
 3. Ao clicar em **Iniciar Desfile Noturno**, o céu muda para noite, os holofotes e luzes acendem e o cortejo do Papai Noel percorre as ruas.
 4. O progresso permanece salvo ao recarregar a página.

@@ -55,7 +55,7 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     type: BuildingType.Road,
     category: 'infrastructure',
     cost: 25,
-    name: 'Rua de Pedra',
+    name: 'Rua das Velas',
     shortDesc: 'Via do Desfile do Papai Noel (cruza o rio como ponte)',
     color: '#64748b',
     beauty: 3,
@@ -68,11 +68,11 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     category: 'buildings',
     cost: 900,
     name: 'Casa do Papai Noel',
-    shortDesc: 'Marco de Pequena Finlândia · grande atrativo turístico',
+    shortDesc: 'Grande chalé real de Penedo · marco principal iluminado do festival',
     color: '#b91c1c',
-    beauty: 52,
-    incomeGen: 48,
-    touristGen: 20,
+    beauty: 64,
+    incomeGen: 54,
+    touristGen: 24,
     maxLevel: 3,
     unique: true,
   },
@@ -80,8 +80,8 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     type: BuildingType.PorvooHouse,
     category: 'buildings',
     cost: 160,
-    name: 'Casinha de Porvoo',
-    shortDesc: 'Casa finlandesa colorida e iluminada · +Turistas e Renda',
+    name: 'Lojinha',
+    shortDesc: 'Lojinha colorida estilo finlandês de Penedo · +Turistas e Renda',
     color: '#c2410c',
     beauty: 16,
     incomeGen: 16,
@@ -141,7 +141,7 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     category: 'decorations',
     cost: 150,
     name: 'Túnel de Luzes',
-    shortDesc: 'Túnel luminoso contínuo sobre a Rua de Pedra ou praça!',
+    shortDesc: 'Túnel luminoso contínuo sobre a Rua das Velas ou praça!',
     color: '#f59e0b',
     beauty: 28,
     incomeGen: 12,
@@ -272,17 +272,17 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
 
 export const FESTIVAL_TIERS = [
   { minBeauty: 0, title: 'Vila Natalina', subtitle: 'Primeiras luzes na Serra' },
-  { minBeauty: 200, title: 'Encanto de Porvoo', subtitle: 'Casinhas iluminadas em festa' },
-  { minBeauty: 460, title: 'Brilho da Mantiqueira', subtitle: 'Túneis e neve encantam turistas' },
-  { minBeauty: 850, title: 'Capital do Natal Carioca', subtitle: 'Penedo brilha na Mata Atlântica' },
-  { minBeauty: 1400, title: 'Grande Natal Luz de Penedo', subtitle: 'Espetáculo finlandês lendário' },
+  { minBeauty: 350, title: 'Encanto de Porvoo', subtitle: 'Lojinhas iluminadas em festa' },
+  { minBeauty: 750, title: 'Brilho da Mantiqueira', subtitle: 'Túneis e neve encantam turistas' },
+  { minBeauty: 1200, title: 'Capital do Natal Carioca', subtitle: 'Penedo brilha na Mata Atlântica' },
+  { minBeauty: 1800, title: 'Grande Natal Luz de Penedo', subtitle: 'Espetáculo finlandês lendário' },
 ];
 
 export const FESTIVAL_MISSIONS: FestivalMission[] = [
   {
     id: 'm1_porvoo',
     title: 'Colorir Pequena Finlândia',
-    description: 'Construa 4 Casinhas de Porvoo para receber mais visitantes na vila.',
+    description: 'Construa 4 Lojinhas coloridas para receber mais visitantes na vila.',
     reward: 450,
     progress: (grid) => {
       const count = grid.flat().filter((t) => t.buildingType === BuildingType.PorvooHouse).length;
@@ -292,7 +292,7 @@ export const FESTIVAL_MISSIONS: FestivalMission[] = [
   {
     id: 'm2_tunnels',
     title: 'Túnel de Luzes na Avenida',
-    description: 'Instale 3 Túneis de Luzes sobre a Rua de Pedra ou na praça.',
+    description: 'Instale 3 Túneis de Luzes sobre a Rua das Velas ou na praça.',
     reward: 520,
     progress: (grid) => {
       const count = grid.flat().filter(
@@ -314,27 +314,19 @@ export const FESTIVAL_MISSIONS: FestivalMission[] = [
   {
     id: 'm4_parade',
     title: 'Primeiro Show do Papai Noel',
-    description: 'Clique em "Iniciar Desfile" — a noite cai e toda a vila se ilumina!',
+    description: 'Abra "Criar Vídeo Show" ou "Prévia" — a noite cai com neve, luzes e desfile!',
     reward: 750,
-    progress: (_grid, stats) => ({
-      current: Math.min(stats.paradesCount, 1),
-      target: 1,
-      completed: stats.paradesCount >= 1,
-    }),
-  },
-  {
-    id: 'm5_santa_lvl2',
-    title: 'Brilho na Casa do Papai Noel',
-    description: 'Clique na Casa do Papai Noel e aprimore para o Nível 2.',
-    reward: 900,
-    progress: (grid) => {
-      const santa = grid.flat().find((t) => t.buildingType === BuildingType.SantaHouse);
-      const lvl = santa ? santa.level : 0;
-      return { current: Math.min(lvl, 2), target: 2, completed: lvl >= 2 };
+    progress: (_grid, stats) => {
+      const shows = stats.paradesCount + (stats.videosRecorded || 0);
+      return {
+        current: Math.min(shows, 1),
+        target: 1,
+        completed: shows >= 1,
+      };
     },
   },
   {
-    id: 'm6_mantiqueira',
+    id: 'm5_mantiqueira',
     title: 'Chocolate, Fonte & Mata Atlântica',
     description: 'Tenha 2 Chocolaterias, 1 Fonte de Luzes e 2 Jardins Mantiqueira.',
     reward: 1100,
@@ -347,21 +339,10 @@ export const FESTIVAL_MISSIONS: FestivalMission[] = [
     },
   },
   {
-    id: 'm7_beauty_600',
-    title: 'Brilho da Mantiqueira',
-    description: 'Alcance 600 pontos de Beleza Natalina combinando decorações vizinhas.',
-    reward: 1400,
-    progress: (_grid, stats) => ({
-      current: Math.min(stats.beauty, 600),
-      target: 600,
-      completed: stats.beauty >= 600,
-    }),
-  },
-  {
-    id: 'm8_culture',
+    id: 'm6_culture',
     title: 'Música e Oficina dos Duendes',
     description: 'Construa um Coreto Finlandês, uma Pousada da Serra e uma Oficina do Noel.',
-    reward: 1650,
+    reward: 1500,
     progress: (grid) => {
       const stage = grid.flat().some((t) => t.buildingType === BuildingType.FinnishStage);
       const lodge = grid.flat().some((t) => t.buildingType === BuildingType.SerraLodge);
@@ -371,25 +352,28 @@ export const FESTIVAL_MISSIONS: FestivalMission[] = [
     },
   },
   {
-    id: 'm9_santa_lvl3',
-    title: 'Obra-Prima do Bom Velhinho',
-    description: 'Eleve a Casa do Papai Noel ao Nível 3 (Espetáculo Natal Luz).',
-    reward: 2400,
-    progress: (grid) => {
-      const santa = grid.flat().find((t) => t.buildingType === BuildingType.SantaHouse);
-      const lvl = santa ? santa.level : 0;
-      return { current: Math.min(lvl, 3), target: 3, completed: lvl >= 3 };
-    },
-  },
-  {
-    id: 'm10_grand',
-    title: 'Grande Natal Luz de Penedo',
-    description: 'Alcance 1.400 pontos de Beleza Natalina e torne Penedo lendária!',
-    reward: 4000,
+    id: 'm7_beauty_1400',
+    title: 'Cenário Espetacular de Penedo',
+    description: 'Alcance 1.400 pontos de Beleza Natalina para preparar o cenário do filme!',
+    reward: 2000,
     progress: (_grid, stats) => ({
       current: Math.min(stats.beauty, 1400),
       target: 1400,
       completed: stats.beauty >= 1400,
     }),
+  },
+  {
+    id: 'm8_video_studio',
+    title: 'Estreia do Vídeo Oficial',
+    description: 'Clique em "Criar Vídeo Show" e gere o filme oficial do Desfile do Papai Noel!',
+    reward: 3000,
+    progress: (_grid, stats) => {
+      const recs = stats.videosRecorded || 0;
+      return {
+        current: Math.min(recs, 1),
+        target: 1,
+        completed: recs >= 1,
+      };
+    },
   },
 ];

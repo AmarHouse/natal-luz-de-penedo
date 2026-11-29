@@ -66,6 +66,7 @@ export interface FestivalStats {
   incomePerTick: number;
   beautyMultiplier: number; // 1.0x .. 3.8x based on festival beauty
   paradesCount: number;
+  videosRecorded?: number;
 }
 
 export interface TileEvaluation {
@@ -92,4 +93,22 @@ export interface FestivalToast {
   id: string;
   text: string;
   tone: 'festive' | 'warning' | 'parade';
+}
+
+export type VideoAspectRatio = '9:16' | '16:9';
+
+export type VideoCameraMode = 'director' | 'street' | 'sleigh' | 'drone' | 'free';
+
+export type VideoDurationSec = 15 | 30 | 45 | 60;
+
+export type StudioPhase = 'idle' | 'setup' | 'recording' | 'preview';
+
+export interface ParadeTelemetry {
+  active: boolean;
+  u: number;
+  x: number;
+  y: number;
+  z: number;
+  tx: number;
+  tz: number;
 }

@@ -52,9 +52,15 @@ export function createInitialPenedoGrid(): Grid {
     grid.push(row);
   }
 
-  // Starter Avenida Pequena Finlândia scenic loop
+  // Starter Avenida Pequena Finlândia double-loop scenic circuit (with 2 bridges over Rio das Pedras)
   const roadCoords: [number, number][] = [
+    // Main central avenue in front of Casa do Papai Noel (bridge at x=12, y=7)
     [4, 7], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [10, 7], [11, 7], [12, 7], [13, 7],
+    // Upper scenic loop & second river bridge at x=12, y=4
+    [4, 5], [4, 6],
+    [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [10, 4], [11, 4], [12, 4], [13, 4],
+    [13, 5], [13, 6],
+    // Lower plaza loop
     [5, 8], [5, 9], [5, 10],
     [6, 10], [7, 10], [8, 10], [9, 10], [10, 10],
     [10, 8], [10, 9],
@@ -64,27 +70,32 @@ export function createInitialPenedoGrid(): Grid {
     grid[ry][rx].buildingType = BuildingType.Road;
   }
 
-  // Starter Light Tunnel segment & Arch over main street
-  grid[7][6].hasTunnel = true;
+  // Starter Light Tunnel segments & Arch over the main parade avenue
   grid[7][7].hasTunnel = true;
-  grid[7][9].hasArch = true;
+  grid[7][7].level = 3;
+  grid[7][8].hasTunnel = true;
+  grid[7][8].level = 3;
+  grid[7][10].hasArch = true;
+  grid[7][10].level = 3;
+  grid[4][7].hasArch = true;
+  grid[4][7].level = 3;
 
   // Centerpiece: Casa do Papai Noel
   grid[6][7] = {
     x: 7,
     y: 6,
     buildingType: BuildingType.SantaHouse,
-    level: 1,
+    level: 3,
     variant: 0,
     isRiver: false,
   };
 
-  // Starter Porvoo colorful houses
+  // Starter Porvoo colorful Lojinhas
   grid[6][5] = {
     x: 5,
     y: 6,
     buildingType: BuildingType.PorvooHouse,
-    level: 1,
+    level: 3,
     variant: 0, // Falu Red
     isRiver: false,
   };
@@ -92,7 +103,7 @@ export function createInitialPenedoGrid(): Grid {
     x: 9,
     y: 6,
     buildingType: BuildingType.PorvooHouse,
-    level: 1,
+    level: 3,
     variant: 1, // Ochre Yellow
     isRiver: false,
   };
@@ -102,7 +113,7 @@ export function createInitialPenedoGrid(): Grid {
     x: 7,
     y: 8,
     buildingType: BuildingType.ChristmasTree,
-    level: 1,
+    level: 3,
     variant: 0,
     isRiver: false,
   };
@@ -110,7 +121,7 @@ export function createInitialPenedoGrid(): Grid {
     x: 6,
     y: 8,
     buildingType: BuildingType.ChocolateShop,
-    level: 1,
+    level: 3,
     variant: 2,
     isRiver: false,
   };
@@ -118,7 +129,7 @@ export function createInitialPenedoGrid(): Grid {
     x: 8,
     y: 8,
     buildingType: BuildingType.SnowCannon,
-    level: 1,
+    level: 3,
     variant: 0,
     isRiver: false,
   };

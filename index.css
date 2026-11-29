@@ -20,10 +20,10 @@ html, body, #root {
 }
 
 .safe-area-hud {
-  padding-top: max(0.65rem, env(safe-area-inset-top));
-  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
-  padding-left: max(0.65rem, env(safe-area-inset-left));
-  padding-right: max(0.65rem, env(safe-area-inset-right));
+  padding-top: max(0.45rem, env(safe-area-inset-top));
+  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+  padding-left: max(0.45rem, env(safe-area-inset-left));
+  padding-right: max(0.45rem, env(safe-area-inset-right));
 }
 
 .font-display {
