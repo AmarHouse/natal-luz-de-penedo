@@ -36,6 +36,7 @@ interface VideoStudioOverlayProps {
   recordingSegment: RecordingSegment;
   recordingElapsedSec: number;
   recordedVideo: RecordedVideoResult | null;
+  isVideoProcessing?: boolean;
   festivalTitle: string;
   beautyScore: number;
   onChangeAspectRatio: (ar: VideoAspectRatio) => void;
@@ -71,6 +72,7 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
   recordingSegment,
   recordingElapsedSec,
   recordedVideo,
+  isVideoProcessing = false,
   festivalTitle: _festivalTitle,
   beautyScore: _beautyScore,
   onChangeAspectRatio,
@@ -94,16 +96,24 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
   useEffect(() => {
     const prev = prevPhaseRef.current;
     prevPhaseRef.current = phase;
-    // Open PIX modal as soon as visible recording ends and encoding/processing begins
-    if (phase === 'processing' && prev === 'recording') {
-      setPixModalOpen(true);
-    } else if (phase === 'preview' && prev === 'recording') {
-      // Fallback in case 'processing' phase was skipped
-      setPixModalOpen(true);
-    } else if (phase === 'idle' || phase === 'setup') {
+    if (phase === 'idle' || phase === 'setup') {
       setPixModalOpen(false);
     }
   }, [phase]);
+
+  // Open PIX modal as soon as encoding/processing begins (while still in 'recording' phase)
+  useEffect(() => {
+    if (isVideoProcessing) {
+      setPixModalOpen(true);
+    }
+  }, [isVideoProcessing]);
+
+  // Keep PIX modal open when transitioning to preview
+  useEffect(() => {
+    if (phase === 'preview' && recordedVideo) {
+      setPixModalOpen(true);
+    }
+  }, [phase, recordedVideo]);
 
   useEffect(() => {
     const videoEl = previewVideoRef.current;
@@ -162,52 +172,6 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
   };
 
   if (phase === 'idle') return null;
-
-  // Processing phase: frames done, encoding in progress — show PIX modal while user waits
-  if (phase === 'processing') {
-    return (
-      <div className="absolute inset-0 z-30 bg-[#050d15]/96 flex items-center justify-center p-3 sm:p-5 safe-area-hud">
-        <div className="w-full max-w-sm flex flex-col items-center gap-4 animate-hud-enter">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center">
-            <Film className="w-7 h-7 text-amber-300 animate-pulse" />
-          </div>
-          <div className="text-center">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-amber-50">
-              Processando seu vídeo…
-            </h2>
-            <p className="text-xs sm:text-sm text-stone-300 mt-1.5 leading-relaxed">
-              Isso pode levar até 1 minuto. Seu desfile está sendo<br className="hidden sm:inline" /> codificado em HD com áudio sincronizado.
-            </p>
-          </div>
-          {/* Indeterminate progress bar */}
-          <div className="w-full max-w-xs h-2 bg-stone-800 rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-amber-500 rounded-full animate-pulse" style={{ width: '60%', animation: 'processingSlide 2s ease-in-out infinite' }} />
-          </div>
-          <p className="text-[11px] text-stone-400">
-            Enquanto isso, que tal apoiar o desenvolvedor? 💝
-          </p>
-        </div>
-
-        <PixSupportModal
-          open={pixModalOpen}
-          isRendering={true}
-          isVideoReady={false}
-          renderProgressPct={75}
-          renderStatusLabel="Codificando vídeo em HD…"
-          renderTimeLabel="~1 min"
-          onClose={() => setPixModalOpen(false)}
-        />
-
-        <style>{`
-          @keyframes processingSlide {
-            0% { transform: translateX(-100%); }
-            50% { transform: translateX(50%); }
-            100% { transform: translateX(-100%); }
-          }
-        `}</style>
-      </div>
-    );
-  }
 
   if (phase === 'preview' && recordedVideo) {
     return (
@@ -340,27 +304,39 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
             </button>
           </>
         ) : (
-          <div className="pointer-events-auto w-full bg-[#0b1c1a]/95 border border-rose-500/45 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-xl flex flex-col gap-1.5 overflow-hidden">
+          <div className={`pointer-events-auto w-full bg-[#0b1c1a]/95 border rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-xl flex flex-col gap-1.5 overflow-hidden ${isVideoProcessing ? 'border-amber-400/45' : 'border-rose-500/45'}`}>
             <div className="flex items-center justify-between gap-2 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0" />
+                {isVideoProcessing ? (
+                  <Film className="w-3.5 h-3.5 text-amber-300 animate-pulse shrink-0" />
+                ) : (
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0" />
+                )}
                 <span className="text-xs sm:text-sm font-bold text-amber-50 truncate">
-                  {recordingSegment === 'parade'
+                  {isVideoProcessing
+                    ? 'Processando vídeo… (~1 min)'
+                    : recordingSegment === 'parade'
                     ? `Desfile ao Vivo (${paradeSec}s)`
                     : `Final PenedoTrip (${outroSec}s)`}
                 </span>
               </div>
               <span className="font-mono-num text-xs sm:text-sm font-bold text-amber-300 shrink-0">
-                {formatTimeSec(recordingElapsedSec, totalSec)} / {formatTimeSec(totalSec, totalSec)}
+                {isVideoProcessing
+                  ? 'Aguarde'
+                  : `${formatTimeSec(recordingElapsedSec, totalSec)} / ${formatTimeSec(totalSec, totalSec)}`}
               </span>
             </div>
             <div className="w-full h-1.5 bg-stone-800 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-rose-500 transition-all duration-150"
-                style={{
-                  width: `${Math.min(100, (recordingElapsedSec / totalSec) * 100)}%`,
-                }}
-              />
+              {isVideoProcessing ? (
+                <div className="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-amber-500 rounded-full animate-pulse w-full" />
+              ) : (
+                <div
+                  className="h-full bg-rose-500 transition-all duration-150"
+                  style={{
+                    width: `${Math.min(100, (recordingElapsedSec / totalSec) * 100)}%`,
+                  }}
+                />
+              )}
             </div>
           </div>
         )}
@@ -526,6 +502,19 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
           </div>
         )}
       </div>
+
+      {/* PIX modal during encoding/processing (phase is still 'recording') */}
+      {isVideoProcessing && (
+        <PixSupportModal
+          open={pixModalOpen}
+          isRendering={true}
+          isVideoReady={false}
+          renderProgressPct={75}
+          renderStatusLabel="Codificando vídeo em HD…"
+          renderTimeLabel="~1 min"
+          onClose={() => setPixModalOpen(false)}
+        />
+      )}
     </div>
   );
 };

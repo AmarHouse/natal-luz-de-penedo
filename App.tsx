@@ -115,6 +115,7 @@ function App() {
     null
   );
   const [showVictoryModal, setShowVictoryModal] = useState(false);
+  const [isVideoProcessing, setIsVideoProcessing] = useState(false);
 
   const gridRef = useRef(grid);
   const statsRef = useRef(stats);
@@ -632,8 +633,8 @@ function App() {
         setRecordingElapsedSec(sec);
       },
       onProcessingStart: () => {
-        // Visible frames done — encoding/rendering now. Show PIX modal during wait.
-        setStudioPhase('processing');
+        // Visible frames done — encoding now. Just open PIX modal, keep phase as 'recording'.
+        setIsVideoProcessing(true);
       },
       onComplete: (result) => {
         recorderHandleRef.current = null;
@@ -646,6 +647,7 @@ function App() {
           videosRecorded: (prev.videosRecorded || 0) + 1,
         }));
         setRecordedVideo(result);
+        setIsVideoProcessing(false);
         setStudioPhase('preview');
       },
       onError: (msg) => {
@@ -654,6 +656,7 @@ function App() {
         setParadeActive(false);
         setFollowParade(false);
         setParadeDurationOverrideSec(null);
+        setIsVideoProcessing(false);
         setStudioPhase('setup');
         addToast(msg, 'warning');
       },
@@ -671,6 +674,7 @@ function App() {
     setParadeActive(false);
     setFollowParade(false);
     setParadeDurationOverrideSec(null);
+    setIsVideoProcessing(false);
     setStudioPhase('setup');
   }, []);
 
@@ -681,6 +685,7 @@ function App() {
     setParadeActive(false);
     setFollowParade(false);
     setParadeDurationOverrideSec(null);
+    setIsVideoProcessing(false);
     setStudioPhase('idle');
     setTimeOfDay('day');
   }, []);
@@ -768,6 +773,7 @@ function App() {
           recordingSegment={recordingSegment}
           recordingElapsedSec={recordingElapsedSec}
           recordedVideo={recordedVideo}
+          isVideoProcessing={isVideoProcessing}
           festivalTitle={currentTier.title}
           beautyScore={stats.beauty}
           onChangeAspectRatio={setStudioAspectRatio}

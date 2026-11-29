@@ -101,7 +101,7 @@ export type VideoCameraMode = 'director' | 'street' | 'sleigh' | 'drone' | 'free
 
 export type VideoDurationSec = 15 | 30 | 45 | 60;
 
-export type StudioPhase = 'idle' | 'setup' | 'recording' | 'processing' | 'preview';
+export type StudioPhase = 'idle' | 'setup' | 'recording' | 'preview';
 
 export interface ParadeTelemetry {
   active: boolean;
