@@ -36,7 +36,6 @@ interface VideoStudioOverlayProps {
   recordingSegment: RecordingSegment;
   recordingElapsedSec: number;
   recordedVideo: RecordedVideoResult | null;
-  isVideoProcessing?: boolean;
   festivalTitle: string;
   beautyScore: number;
   onChangeAspectRatio: (ar: VideoAspectRatio) => void;
@@ -72,7 +71,6 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
   recordingSegment,
   recordingElapsedSec,
   recordedVideo,
-  isVideoProcessing = false,
   festivalTitle: _festivalTitle,
   beautyScore: _beautyScore,
   onChangeAspectRatio,
@@ -101,12 +99,12 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
     }
   }, [phase]);
 
-  // Open PIX modal as soon as encoding/processing begins (while still in 'recording' phase)
+  // Open PIX modal when parade ends and outro/processing begins
   useEffect(() => {
-    if (isVideoProcessing) {
+    if (recordingSegment === 'outro') {
       setPixModalOpen(true);
     }
-  }, [isVideoProcessing]);
+  }, [recordingSegment]);
 
   // Keep PIX modal open when transitioning to preview
   useEffect(() => {
@@ -304,16 +302,16 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
             </button>
           </>
         ) : (
-          <div className={`pointer-events-auto w-full bg-[#0b1c1a]/95 border rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-xl flex flex-col gap-1.5 overflow-hidden ${isVideoProcessing ? 'border-amber-400/45' : 'border-rose-500/45'}`}>
+          <div className={`pointer-events-auto w-full bg-[#0b1c1a]/95 border rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-xl flex flex-col gap-1.5 overflow-hidden ${recordingSegment === 'outro' && recordingElapsedSec >= totalSec ? 'border-amber-400/45' : 'border-rose-500/45'}`}>
             <div className="flex items-center justify-between gap-2 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
-                {isVideoProcessing ? (
+                {recordingSegment === 'outro' && recordingElapsedSec >= totalSec ? (
                   <Film className="w-3.5 h-3.5 text-amber-300 animate-pulse shrink-0" />
                 ) : (
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0" />
                 )}
                 <span className="text-xs sm:text-sm font-bold text-amber-50 truncate">
-                  {isVideoProcessing
+                  {recordingSegment === 'outro' && recordingElapsedSec >= totalSec
                     ? 'Processando vídeo… (~1 min)'
                     : recordingSegment === 'parade'
                     ? `Desfile ao Vivo (${paradeSec}s)`
@@ -321,13 +319,13 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
                 </span>
               </div>
               <span className="font-mono-num text-xs sm:text-sm font-bold text-amber-300 shrink-0">
-                {isVideoProcessing
+                {recordingSegment === 'outro' && recordingElapsedSec >= totalSec
                   ? 'Aguarde'
                   : `${formatTimeSec(recordingElapsedSec, totalSec)} / ${formatTimeSec(totalSec, totalSec)}`}
               </span>
             </div>
             <div className="w-full h-1.5 bg-stone-800 rounded-full overflow-hidden">
-              {isVideoProcessing ? (
+              {recordingSegment === 'outro' && recordingElapsedSec >= totalSec ? (
                 <div className="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-amber-500 rounded-full animate-pulse w-full" />
               ) : (
                 <div
@@ -503,15 +501,15 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
         )}
       </div>
 
-      {/* PIX modal during encoding/processing (phase is still 'recording') */}
-      {isVideoProcessing && (
+      {/* PIX modal during outro + encoding/processing */}
+      {recordingSegment === 'outro' && (
         <PixSupportModal
           open={pixModalOpen}
-          isRendering={true}
+          isRendering={recordingElapsedSec >= totalSec}
           isVideoReady={false}
-          renderProgressPct={75}
-          renderStatusLabel="Codificando vídeo em HD…"
-          renderTimeLabel="~1 min"
+          renderProgressPct={recordingElapsedSec >= totalSec ? 75 : 100}
+          renderStatusLabel={recordingElapsedSec >= totalSec ? 'Codificando vídeo em HD…' : 'Finalizando gravação…'}
+          renderTimeLabel={recordingElapsedSec >= totalSec ? '~1 min' : formatTimeSec(recordingElapsedSec, totalSec)}
           onClose={() => setPixModalOpen(false)}
         />
       )}
