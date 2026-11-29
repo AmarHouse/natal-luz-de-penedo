@@ -55,6 +55,7 @@ interface CreateParadeRecorderParams {
   onSegmentChange: (segment: RecordingSegment) => void;
   onElapsedChange: (elapsedSec: number) => void;
   onRecordingStart?: () => void;
+  onProcessingStart?: () => void;
   onComplete: (result: RecordedVideoResult) => void;
   onError: (message: string) => void;
 }
@@ -616,6 +617,7 @@ export function createParadeVideoRecorder({
       }
 
       onElapsedChange(totalSec);
+      onProcessingStart?.();
 
       // Encode sample-accurate stereo soundtrack matching exact exported video frame count
       if (audioEncoder && renderAudioBuffer) {
@@ -796,6 +798,7 @@ export function createParadeVideoRecorder({
     }
 
     frameController?.setManualMode(false);
+    onProcessingStart?.();
     if (recorder.state !== 'inactive') {
       recorder.stop();
     }

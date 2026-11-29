@@ -94,9 +94,13 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
   useEffect(() => {
     const prev = prevPhaseRef.current;
     prevPhaseRef.current = phase;
-    if (phase === 'preview' && prev === 'recording') {
+    // Open PIX modal as soon as visible recording ends and encoding/processing begins
+    if (phase === 'processing' && prev === 'recording') {
       setPixModalOpen(true);
-    } else if (phase !== 'preview') {
+    } else if (phase === 'preview' && prev === 'recording') {
+      // Fallback in case 'processing' phase was skipped
+      setPixModalOpen(true);
+    } else if (phase === 'idle' || phase === 'setup') {
       setPixModalOpen(false);
     }
   }, [phase]);
@@ -158,6 +162,52 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
   };
 
   if (phase === 'idle') return null;
+
+  // Processing phase: frames done, encoding in progress — show PIX modal while user waits
+  if (phase === 'processing') {
+    return (
+      <div className="absolute inset-0 z-30 bg-[#050d15]/96 flex items-center justify-center p-3 sm:p-5 safe-area-hud">
+        <div className="w-full max-w-sm flex flex-col items-center gap-4 animate-hud-enter">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center">
+            <Film className="w-7 h-7 text-amber-300 animate-pulse" />
+          </div>
+          <div className="text-center">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-amber-50">
+              Processando seu vídeo…
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-300 mt-1.5 leading-relaxed">
+              Isso pode levar até 1 minuto. Seu desfile está sendo<br className="hidden sm:inline" /> codificado em HD com áudio sincronizado.
+            </p>
+          </div>
+          {/* Indeterminate progress bar */}
+          <div className="w-full max-w-xs h-2 bg-stone-800 rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-amber-500 rounded-full animate-pulse" style={{ width: '60%', animation: 'processingSlide 2s ease-in-out infinite' }} />
+          </div>
+          <p className="text-[11px] text-stone-400">
+            Enquanto isso, que tal apoiar o desenvolvedor? 💝
+          </p>
+        </div>
+
+        <PixSupportModal
+          open={pixModalOpen}
+          isRendering={true}
+          isVideoReady={false}
+          renderProgressPct={75}
+          renderStatusLabel="Codificando vídeo em HD…"
+          renderTimeLabel="~1 min"
+          onClose={() => setPixModalOpen(false)}
+        />
+
+        <style>{`
+          @keyframes processingSlide {
+            0% { transform: translateX(-100%); }
+            50% { transform: translateX(50%); }
+            100% { transform: translateX(-100%); }
+          }
+        `}</style>
+      </div>
+    );
+  }
 
   if (phase === 'preview' && recordedVideo) {
     return (

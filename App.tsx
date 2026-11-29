@@ -631,6 +631,10 @@ function App() {
       onElapsedChange: (sec) => {
         setRecordingElapsedSec(sec);
       },
+      onProcessingStart: () => {
+        // Visible frames done — encoding/rendering now. Show PIX modal during wait.
+        setStudioPhase('processing');
+      },
       onComplete: (result) => {
         recorderHandleRef.current = null;
         soundEngine.stopParadeMusic();
