@@ -572,6 +572,8 @@ function App() {
     setTimeOfDay('night');
     setParadeActive(false);
     setFollowParade(false);
+    setRecordingSegment('parade');
+    setRecordedVideo(null);
     setStudioPhase('setup');
   }, [addToast]);
 
@@ -677,6 +679,8 @@ function App() {
     setParadeActive(false);
     setFollowParade(false);
     setParadeDurationOverrideSec(null);
+    setRecordingSegment('parade');
+    setRecordedVideo(null);
     setStudioPhase('idle');
     setTimeOfDay('day');
   }, []);
