@@ -278,6 +278,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
                 </div>
                 <button
                   onClick={onToggleFollowParade}
+                  style={{ touchAction: 'manipulation' }}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[30px] shrink-0 ${
                     followParade
                       ? 'bg-amber-400 text-stone-950'
@@ -293,6 +294,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
               <div className="flex flex-1 sm:flex-initial items-center gap-1.5 min-w-0">
                 <button
                   onClick={onOpenVideoStudio}
+                  style={{ touchAction: 'manipulation' }}
                   className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[42px] rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-stone-950 border border-amber-200/80 text-xs sm:text-sm font-bold shadow-xl transition-colors cursor-pointer whitespace-nowrap min-w-0"
                   title="Ativar o Show Mágico Noturno e gravar vídeo 9:16 ou 16:9 do Desfile"
                 >
@@ -303,6 +305,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
                 <button
                   onClick={onStartParade}
                   disabled={paradeCooldownLeft > 0}
+                  style={{ touchAction: 'manipulation' }}
                   className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[42px] rounded-xl text-[11px] sm:text-xs font-semibold shadow-xl transition-colors whitespace-nowrap shrink-0 ${
                     paradeCooldownLeft > 0
                       ? 'bg-stone-800/90 text-stone-400 border border-white/10 cursor-not-allowed'
@@ -479,6 +482,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
               </div>
               <button
                 onClick={onOpenVideoStudio}
+                style={{ touchAction: 'manipulation' }}
                 className="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold cursor-pointer shrink-0"
               >
                 Estúdio
