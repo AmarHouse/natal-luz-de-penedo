@@ -9,25 +9,27 @@ import type { StudioFrameController } from '../components/IsoMap';
 export const VIDEO_DURATION_OPTIONS: VideoDurationSec[] = [15, 30, 45, 60];
 export const TARGET_RECORDING_FPS = 30;
 
-export function getVideoSegmentDurations(totalSec: VideoDurationSec): {
+export function getVideoSegmentDurations(totalSec: VideoDurationSec, isPortrait = false): {
   introSec: number;
   paradeSec: number;
   outroSec: number;
   totalSec: VideoDurationSec;
 } {
+  // Portrait videos get a 1.5s cover image intro (social media / WhatsApp thumbnail)
+  const introSec = isPortrait ? 1.5 : 0;
   if (totalSec === 15) {
-    return { introSec: 0, paradeSec: 12.0, outroSec: 3.0, totalSec };
+    return { introSec, paradeSec: 12.0 - introSec, outroSec: 3.0, totalSec };
   }
   if (totalSec === 45) {
-    return { introSec: 0, paradeSec: 41.0, outroSec: 4.0, totalSec };
+    return { introSec, paradeSec: 41.0 - introSec, outroSec: 4.0, totalSec };
   }
   if (totalSec === 60) {
-    return { introSec: 0, paradeSec: 56.0, outroSec: 4.0, totalSec };
+    return { introSec, paradeSec: 56.0 - introSec, outroSec: 4.0, totalSec };
   }
-  return { introSec: 0, paradeSec: 26.0, outroSec: 4.0, totalSec: 30 };
+  return { introSec, paradeSec: 26.0 - introSec, outroSec: 4.0, totalSec: 30 };
 }
 
-export type RecordingSegment = 'parade' | 'outro';
+export type RecordingSegment = 'intro' | 'parade' | 'outro';
 
 export interface RecordedVideoResult {
   blob: Blob;
@@ -291,8 +293,8 @@ export function createParadeVideoRecorder({
   onComplete,
   onError,
 }: CreateParadeRecorderParams): ParadeRecorderHandle {
-  const { paradeSec, outroSec, totalSec } = getVideoSegmentDurations(durationSec);
   const isPortrait = aspectRatio === '9:16';
+  const { introSec, paradeSec, outroSec, totalSec } = getVideoSegmentDurations(durationSec, isPortrait);
   const width = isPortrait ? 720 : 1280;
   const height = isPortrait ? 1280 : 720;
   const uiScale = width / (isPortrait ? 720 : 1280);
@@ -351,6 +353,27 @@ export function createParadeVideoRecorder({
     alpha: 0.35 + Math.random() * 0.55,
     gold: Math.random() > 0.72,
   }));
+
+  const drawIntroFrame = (localSec: number, coverImg: HTMLImageElement | null) => {
+    if (coverImg && coverImg.naturalWidth > 0) {
+      // Draw cover image filling entire frame (9:16 portrait)
+      drawCoverSource(ctx, coverImg, width, height, 1);
+    } else {
+      // Fallback: dark background with title
+      ctx.fillStyle = '#050d17';
+      ctx.fillRect(0, 0, width, height);
+      ctx.font = `700 ${Math.round(32 * uiScale)}px "Fraunces", Georgia, serif`;
+      ctx.fillStyle = '#fffbeb';
+      ctx.textAlign = 'center';
+      ctx.fillText('Natal Luz de Penedo', width / 2, height / 2);
+    }
+    // Fade out in the last 0.3s of intro
+    if (localSec > introSec - 0.3) {
+      const fade = (localSec - (introSec - 0.3)) / 0.3;
+      ctx.fillStyle = `rgba(7, 18, 30, ${fade * 0.6})`;
+      ctx.fillRect(0, 0, width, height);
+    }
+  };
 
   const drawParadeFrame = (localSec: number) => {
     drawCoverSource(ctx, webglCanvas, width, height, 1);
@@ -481,7 +504,8 @@ export function createParadeVideoRecorder({
   // Primary locked-30fps WebCodecs MP4 encoder (guarantees zero dropped frames & exact CFR timestamps)
   const runWebCodecsMp4 = async (
     videoConfig: VideoEncoderConfig,
-    logoImg: HTMLImageElement | null
+    logoImg: HTMLImageElement | null,
+    coverImg: HTMLImageElement | null
   ) => {
     const audioSupport = renderAudioBuffer ? await pickWebCodecsAudioConfig() : null;
     if (cancelled) return;
@@ -536,13 +560,16 @@ export function createParadeVideoRecorder({
       if (cancelled) return;
 
       frameController?.setManualMode(true);
-      onSegmentChange('parade');
+      const hasIntro = isPortrait && introSec > 0;
+      onSegmentChange(hasIntro ? 'intro' : 'parade');
       onRecordingStart?.();
 
+      const introFramesTarget = Math.round(introSec * TARGET_RECORDING_FPS);
       const paradeFramesTarget = Math.round(paradeSec * TARGET_RECORDING_FPS);
       const outroFramesTarget = Math.round(outroSec * TARGET_RECORDING_FPS);
-      let totalFramesTarget = paradeFramesTarget + outroFramesTarget;
-      let outroStartFrame = paradeFramesTarget;
+      let totalFramesTarget = introFramesTarget + paradeFramesTarget + outroFramesTarget;
+      let paradeStartFrame = introFramesTarget;
+      let outroStartFrame = introFramesTarget + paradeFramesTarget;
       let inOutro = false;
       let frameIndex = 0;
 
@@ -554,7 +581,12 @@ export function createParadeVideoRecorder({
         }
         if (cancelled || encoderFatalError) break;
 
-        if (!inOutro && (earlyOutroRequested || frameIndex >= paradeFramesTarget)) {
+        // Transition from intro to parade
+        if (hasIntro && frameIndex === paradeStartFrame) {
+          onSegmentChange('parade');
+        }
+
+        if (!inOutro && (earlyOutroRequested || frameIndex >= outroStartFrame)) {
           inOutro = true;
           outroStartFrame = frameIndex;
           if (earlyOutroRequested) {
@@ -565,10 +597,16 @@ export function createParadeVideoRecorder({
 
         const simTimeSec = frameIndex / TARGET_RECORDING_FPS;
 
-        if (!inOutro) {
-          frameController?.advanceFrame(simTimeSec);
-          drawParadeFrame(simTimeSec);
+        if (hasIntro && frameIndex < paradeStartFrame) {
+          // Intro: draw cover image
+          drawIntroFrame(simTimeSec, coverImg);
+        } else if (!inOutro) {
+          // Parade: advance 3D scene
+          const paradeLocalSec = (frameIndex - paradeStartFrame) / TARGET_RECORDING_FPS;
+          frameController?.advanceFrame(paradeLocalSec);
+          drawParadeFrame(paradeLocalSec);
         } else {
+          // Outro
           const outroLocalSec = (frameIndex - outroStartFrame) / TARGET_RECORDING_FPS;
           drawOutroFrame(outroLocalSec, 1 / TARGET_RECORDING_FPS, logoImg);
         }
@@ -696,7 +734,7 @@ export function createParadeVideoRecorder({
   };
 
   // Fallback path only for browsers lacking WebCodecs H.264 support
-  const runMediaRecorderFallback = async (logoImg: HTMLImageElement | null) => {
+  const runMediaRecorderFallback = async (logoImg: HTMLImageElement | null, coverImg: HTMLImageElement | null) => {
     if (typeof MediaRecorder === 'undefined' || typeof compositor.captureStream !== 'function') {
       onError('Seu navegador não suporta gravação de vídeo direta (WebCodecs/MediaRecorder).');
       return;
@@ -752,24 +790,36 @@ export function createParadeVideoRecorder({
     };
 
     frameController?.setManualMode(true);
-    frameController?.advanceFrame(0);
-    drawParadeFrame(0);
+    const hasIntro = isPortrait && introSec > 0;
+    if (hasIntro) {
+      drawIntroFrame(0, coverImg);
+    } else {
+      frameController?.advanceFrame(0);
+      drawParadeFrame(0);
+    }
     videoTrack?.requestFrame?.();
 
-    onSegmentChange('parade');
+    onSegmentChange(hasIntro ? 'intro' : 'parade');
     recorder.start(250);
     onRecordingStart?.();
 
+    const introFramesTarget = Math.round(introSec * TARGET_RECORDING_FPS);
     const paradeFramesTarget = Math.round(paradeSec * TARGET_RECORDING_FPS);
     const outroFramesTarget = Math.round(outroSec * TARGET_RECORDING_FPS);
-    let totalFramesTarget = paradeFramesTarget + outroFramesTarget;
-    let outroStartFrame = paradeFramesTarget;
+    let totalFramesTarget = introFramesTarget + paradeFramesTarget + outroFramesTarget;
+    let paradeStartFrame = introFramesTarget;
+    let outroStartFrame = introFramesTarget + paradeFramesTarget;
     let inOutro = false;
     let frameIndex = 1;
     const wallStartMs = performance.now();
 
     while (!cancelled && frameIndex < totalFramesTarget) {
-      if (!inOutro && (earlyOutroRequested || frameIndex >= paradeFramesTarget)) {
+      // Transition from intro to parade
+      if (hasIntro && frameIndex === paradeStartFrame) {
+        onSegmentChange('parade');
+      }
+
+      if (!inOutro && (earlyOutroRequested || frameIndex >= outroStartFrame)) {
         inOutro = true;
         outroStartFrame = frameIndex;
         if (earlyOutroRequested) totalFramesTarget = frameIndex + outroFramesTarget;
@@ -777,9 +827,12 @@ export function createParadeVideoRecorder({
       }
 
       const simTimeSec = frameIndex / TARGET_RECORDING_FPS;
-      if (!inOutro) {
-        frameController?.advanceFrame(simTimeSec);
-        drawParadeFrame(simTimeSec);
+      if (hasIntro && frameIndex < paradeStartFrame) {
+        drawIntroFrame(simTimeSec, coverImg);
+      } else if (!inOutro) {
+        const paradeLocalSec = (frameIndex - paradeStartFrame) / TARGET_RECORDING_FPS;
+        frameController?.advanceFrame(paradeLocalSec);
+        drawParadeFrame(paradeLocalSec);
       } else {
         drawOutroFrame((frameIndex - outroStartFrame) / TARGET_RECORDING_FPS, 1 / TARGET_RECORDING_FPS, logoImg);
       }
@@ -818,16 +871,17 @@ export function createParadeVideoRecorder({
   };
 
   const boot = async () => {
-    const [logoImg, webCodecsVideoCfg] = await Promise.all([
+    const [logoImg, coverImg, webCodecsVideoCfg] = await Promise.all([
       loadImageSafe('/assets/aistudio/LogoPenedoTrip_83fb0862.png'),
+      isPortrait ? loadImageSafe('/assets/1st-frame.webp') : Promise.resolve(null),
       pickWebCodecsVideoConfig(width, height),
     ]);
     if (cancelled) return;
 
     if (webCodecsVideoCfg) {
-      await runWebCodecsMp4(webCodecsVideoCfg, logoImg);
+      await runWebCodecsMp4(webCodecsVideoCfg, logoImg, coverImg);
     } else {
-      await runMediaRecorderFallback(logoImg);
+      await runMediaRecorderFallback(logoImg, coverImg);
     }
   };
 

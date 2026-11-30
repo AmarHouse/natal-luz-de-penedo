@@ -313,6 +313,8 @@ export const VideoStudioOverlay: React.FC<VideoStudioOverlayProps> = ({
                 <span className="text-xs sm:text-sm font-bold text-amber-50 truncate">
                   {recordingSegment === 'outro' && recordingElapsedSec >= totalSec
                     ? 'Processando vídeo… (~1 min)'
+                    : recordingSegment === 'intro'
+                    ? 'Capa do vídeo…'
                     : recordingSegment === 'parade'
                     ? `Desfile ao Vivo (${paradeSec}s)`
                     : `Final PenedoTrip (${outroSec}s)`}
