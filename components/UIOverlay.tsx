@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
   Sun,
@@ -135,6 +135,21 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   const [dockOpen, setDockOpen] = useState(true);
   const [confirmReset, setConfirmReset] = useState(false);
   const [missionExpanded, setMissionExpanded] = useState(false);
+  const toolsScrollRef = useRef<HTMLDivElement>(null);
+
+  // Desktop: convert vertical mouse wheel to horizontal scroll on tools strip
+  useEffect(() => {
+    const el = toolsScrollRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [activeCategory, dockOpen]);
 
   // Auto-collapse dock during the Parade Show so the player admires Penedo unobstructed
   useEffect(() => {
@@ -614,7 +629,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-stretch gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar touch-pan-x pb-0.5 min-w-0">
+                <div ref={toolsScrollRef} className="flex items-stretch gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:show-scrollbar touch-pan-x pb-0.5 min-w-0">
                   {TOOLS_BY_CATEGORY[activeCategory].map((type) => {
                     const cfg = BUILDINGS[type];
                     const isBuiltUnique = type === BuildingType.SantaHouse && santaExists;
